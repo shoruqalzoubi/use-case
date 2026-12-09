@@ -1,234 +1,153 @@
 # Smart Customer Support Agent
 
-An AI-powered customer support agent built with **Python, LangChain, and Groq**. The agent understands customer requests, answers general questions, performs calculations, applies discounts and taxes, and searches the web for up-to-date information.
+An AI-powered customer support agent built with **LangChain**, **Groq**, and **Python**. The agent uses specialized tools to answer customer questions, perform calculations, search the web, and retrieve product information from an online product API.
 
-## 1. Project Overview
+## Project Overview
 
-The Smart Customer Support Agent is designed to assist customers of an online store by handling common questions and performing useful tasks through AI-powered tools.
+The Smart Customer Support Agent is designed to simulate an intelligent customer support assistant for an electronics store.
 
-The agent can understand the customer's request, decide whether a tool is needed, execute the appropriate tool, and provide a clear response.
+Instead of relying only on an LLM to answer questions, the agent can select and execute tools based on the customer's request.
 
-The project demonstrates the core concepts of **Agentic AI**, including tool calling, autonomous tool selection, and tool chaining.
+## Features
 
-## 2. Project Objectives
+- **Mathematical Calculations:** Performs arithmetic operations using a calculator tool.
+- **Discount Calculation:** Calculates discount amounts and final prices.
+- **Tax Calculation:** Calculates tax amounts and total prices.
+- **Web Search:** Uses Tavily to search for external and up-to-date information.
+- **Product Search:** Searches product data by name, brand, description, price, and stock availability.
+- **Tool Chaining:** Can use multiple tools sequentially to complete a task, such as finding a product, applying a discount, and calculating tax.
 
-- Build an AI agent for online customer support.
-- Integrate an LLM using Groq as the model provider.
-- Enable the agent to use external tools.
-- Perform mathematical and pricing calculations.
-- Search the web for recent and relevant information.
-- Implement tool chaining when a task requires multiple tools.
-- Improve search quality and evaluate different LLMs.
+## Tech Stack
 
-## 3. Technologies Used
+- Python
+- LangChain
+- LangChain Groq
+- Groq API
+- Tavily Search API
+- DummyJSON Products API
+- SimpleEval
+- Google Colab
 
-| Technology | Purpose |
+## Available Tools
+
+| Tool | Description |
 |---|---|
-| Python | Main programming language |
-| LangChain | Agent creation and tool integration |
-| Groq | LLM provider |
-| GPT-OSS 120B | Main language model |
-| Tavily | Web search |
-| SimpleEval | Safe mathematical expression evaluation |
-| Google Colab | Development and testing environment |
+| `calculator` | Evaluates mathematical expressions. |
+| `calculate_discount` | Calculates discounts and discounted prices. |
+| `calculate_tax` | Calculates tax amounts and final prices. |
+| `search_tool` | Searches the web using Tavily. |
+| `search_products` | Searches the store's product catalog and filters results. |
 
-## 4. Agent Tools
+## Product Data
 
-The agent has access to four tools:
+Product information is retrieved from the DummyJSON API.
 
-### 1. Calculator
-Performs mathematical calculations.
+**API Endpoint:**
+`https://dummyjson.com/products/category/smartphones`
 
-Example:
-- Calculate 250 × 8.
-- Calculate the total of multiple numbers.
+The current implementation loads 16 sample smartphone products.
 
-### 2. Discount Calculator
-Calculates the discount amount and final price after applying a discount percentage.
+The product search tool supports:
+- Searching by product name, brand, or description.
+- Filtering by maximum price.
+- Filtering by stock availability.
 
-Example:
-- A product costs $200 with a 15% discount.
+> Note: DummyJSON provides sample data for development and testing. The products and inventory do not represent a real store's live catalog.
 
-### 3. Tax Calculator
-Calculates the tax amount and final price after applying a specified tax percentage.
+## Example Use Cases
 
-Example:
-- Calculate 16% tax on a product costing $100.
+### 1. Product Search
 
-### 4. Tavily Web Search
-Searches the web to retrieve information about topics that require external research or up-to-date information.
+**Customer:**
+"Find an available Samsung phone under $500."
 
-Example:
-- What are the latest developments in Artificial Intelligence?
+**Agent:**
+Searches the product catalog and returns matching products.
 
-## 5. How the Agent Works
+### 2. Discount and Tax Calculation
 
-1. The customer submits a question.
-2. The LLM analyzes the request.
-3. The agent decides whether a tool is required.
-4. If needed, the agent selects and calls the appropriate tool.
-5. The tool executes the requested operation and returns its result.
-6. The agent uses the result to generate a final response.
+**Customer:**
+"A product costs $200. Apply a 10% discount, then calculate 16% tax."
 
-### Tool Chaining
+**Agent execution:**
+1. Calls `calculate_discount`.
+2. Uses the discounted price as input to `calculate_tax`.
+3. Returns the final price: **$208.80**.
 
-The agent can use multiple tools sequentially to complete a single task.
+### 3. Web Search
 
-Example:
+**Customer:**
+"Search the web for the latest smartphone releases."
 
-**Customer Request:**
+**Agent:**
+Uses Tavily to retrieve external web search results and summarize the information.
 
-"A product costs $200. Apply a 10% discount, then calculate 16% tax on the discounted price."
+## Installation
 
-**Execution:**
-
-1. The agent calls the Discount Calculator.
-2. The discounted price is calculated: $180.
-3. The agent calls the Tax Calculator.
-4. The final price is calculated: $208.80.
-
-This demonstrates how the agent combines multiple tools to complete a task.
-
-## 6. Installation Requirements
-
-Make sure you have:
-
-- Python 3.10 or later.
-- A Groq API key.
-- A Tavily API key.
-- Internet access.
-
-### Install Dependencies
+Install the required dependencies:
 
 ```bash
-pip install -U langchain langchain-groq simpleeval langchain-tavily
+pip install -U langchain langchain-groq simpleeval
+pip install -U langchain-tavily
+pip install -U requests
 ```
 
-## 7. API Keys Configuration
+## Environment Variables
 
-The project requires API keys from:
+The project requires API keys for Groq and Tavily.
 
-- Groq: https://console.groq.com/
-- Tavily: https://app.tavily.com/
+If you are using Google Colab, store your API keys in Colab Secrets:
 
-Set the following environment variables:
+- `GROQ_API_KEY`
+- `TAVILY_API_KEY`
+
+Load them securely:
 
 ```python
 import os
-import getpass
+from google.colab import userdata
 
-os.environ["GROQ_API_KEY"] = getpass.getpass(
-    "Enter your Groq API Key: "
-)
+os.environ["GROQ_API_KEY"] = userdata.get("GROQ_API_KEY")
+os.environ["TAVILY_API_KEY"] = userdata.get("TAVILY_API_KEY")
+```
 
-os.environ["TAVILY_API_KEY"] = getpass.getpass(
-    "Enter your Tavily API Key: "
+Never commit API keys or other secrets to GitHub.
+
+## LLM Configuration
+
+The project currently uses Groq with the following model:
+
+```python
+llm = ChatGroq(
+    model="openai/gpt-oss-120b",
+    temperature=0.2
 )
 ```
 
-**Important:** Never upload API keys or other secrets to GitHub.
+## Running the Project
 
-## 8. Run the Project
+1. Open the project notebook in Google Colab.
+2. Install the required dependencies.
+3. Configure your API keys using Colab Secrets.
+4. Run the notebook cells in order.
+5. Start interacting with the Customer Support Agent.
 
-After installing the dependencies and configuring the API keys:
+ Project Status
 
-1. Open the project notebook in Google Colab or Jupyter Notebook.
-2. Run the installation and import cells.
-3. Initialize the LLM.
-4. Define the tools.
-5. Configure the system prompt.
-6. Create the agent.
-7. Run the interactive conversation loop.
+*Implemented and tested:
+*- LLM integration using Groq.
+- Calculator, discount, and tax tools.
+- Tavily web search integration.
+- Product data retrieval using DummyJSON.
+- Product search and filtering.
+- Tool selection and sequential tool execution.
 
-The agent will be ready to receive customer questions.
+Planned improvements:**
+- Order lookup functionality.
+- Store policies and FAQ retrieval.
+- Expanding the product catalog beyond smartphones.
+- Improving conversation handling and agent reliability.
 
-Type `exit` to stop the conversation.
+## Disclaimer
 
-## 9. Example Test Cases
-
-The following examples can be used to test the agent:
-
-| Test | Customer Input | Expected Behavior |
-|---|---|---|
-| General conversation | Hello, how are you? | Respond without using a tool |
-| Mathematical calculation | What is 250 multiplied by 8? | Use Calculator |
-| Discount calculation | A product costs $200 with a 15% discount. | Use Discount Calculator |
-| Tax calculation | Calculate 16% tax on $100. | Use Tax Calculator |
-| Tool chaining | Apply a 10% discount, then 16% tax on $200. | Use two tools sequentially |
-| Web search | What are the latest AI developments? | Use Tavily Search |
-| Missing information | How much is a bag in your store? | Ask for product details instead of inventing a price |
-
-## 10. Search Quality Improvements
-
-The web search tool is configured to improve the relevance of retrieved information.
-
-The improvement approach includes:
-
-- Using advanced search.
-- Limiting the number of returned results.
-- Using focused and specific search queries.
-- Prioritizing reliable and relevant sources.
-- Preferring recent sources for time-sensitive questions.
-- Avoiding unsupported claims.
-
-Search results should be checked to ensure the final response is grounded in retrieved information.
-
-## 11. Current Limitations
-
-- The project does not currently connect to a real online store database.
-- It cannot retrieve actual order statuses or verify product availability.
-- It cannot access real customer or purchase records.
-- Store-specific questions require a connected data source.
-- Web search results may require manual verification.
-- Alternative LLM integrations are planned as part of Milestone 2.
-
-## 12. Future Improvements
-
-- Integrate a product database.
-- Add a RAG system to retrieve information from store documents and FAQs.
-- Connect the agent to real order information.
-- Add more customer support tools.
-- Test alternative LLMs and compare their performance.
-- Improve search relevance and source reliability.
-- Explore LlamaIndex for document indexing and retrieval.
-
-## 13. Project Milestones
-
-### Milestone 1: Basic Agent Development
-
-- [x] Select a use case.
-- [x] Select an LLM and provider.
-- [x] Identify and implement the tools.
-- [x] Write the system prompt.
-- [x] Create and test the agent.
-
-### Milestone 2: Agent Enhancement
-
-- [ ] Integrate two alternative LLMs.
-- [ ] Improve search quality.
-- [x] Add a fourth tool (Tavily Web Search).
-- [ ] Create a GitHub repository and upload the project.
-
-**Note:** Search-quality improvements have been proposed and configured, but the updated configuration still needs to be tested.
-
-## 14. Project Learning Outcomes
-
-Through this project, the following concepts are demonstrated:
-
-- Agentic AI fundamentals.
-- LLM integration.
-- Tool calling.
-- Tool selection and execution.
-- Sequential tool usage (Tool Chaining).
-- Web search integration.
-- System prompt design.
-- Interactive AI applications.
-
----
-
-**Project Name:** Smart Customer Support Agent  
-**Language:** Python  
-**Framework:** LangChain  
-**LLM Provider:** Groq  
-**Search Provider:** Tavily  
-**Development Environment:** Google Colab
+This project is an educational implementation of an AI-powered customer support agent. It uses sample product data and external APIs for demonstration purposes. It is not connected to a real e-commerce store or live customer order database.
