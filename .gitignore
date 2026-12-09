@@ -1,26 +1,27 @@
 
-# API keys and environment variables
+# API Keys and Environment Variables
 .env
 .env.*
 !.env.example
 
-# Python cache
+# Python
 __pycache__/
 *.py[cod]
+*.pyo
 
-# Virtual environments
+# Virtual Environments
 venv/
 .venv/
 env/
 
-# Jupyter checkpoints
+# Jupyter Notebook
 .ipynb_checkpoints/
 
-# IDE settings
+# IDE Settings
 .vscode/
 .idea/
 
-# System files
+# Operating System
 .DS_Store
 Thumbs.db
 
